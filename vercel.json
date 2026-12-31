@@ -11,6 +11,10 @@
       "destination": "https://ai-studymate-nexus.firebaseapp.com/__/auth/:path*"
     },
     {
+      "source": "/__/firebase/:path*",
+      "destination": "https://ai-studymate-nexus.firebaseapp.com/__/firebase/:path*"
+    },
+    {
       "source": "/api",
       "destination": "/api/index"
     },
