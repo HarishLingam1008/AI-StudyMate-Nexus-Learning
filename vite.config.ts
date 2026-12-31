@@ -50,7 +50,7 @@ export default defineConfig(() => {
           globIgnores: ['**/src/assets/images/**'],
           maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api(?:\/|$)/],
+          navigateFallbackDenylist: [/^\/api(?:\/|$)/, /^\/__\//],
           runtimeCaching: [
             {
               urlPattern: /\.(?:png|jpg|jpeg|webp|svg)$/i,
