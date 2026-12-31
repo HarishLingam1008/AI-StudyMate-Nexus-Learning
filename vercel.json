@@ -7,6 +7,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/__/auth/:path*",
+      "destination": "https://ai-studymate-nexus.firebaseapp.com/__/auth/:path*"
+    },
+    {
       "source": "/api",
       "destination": "/api/index"
     },
