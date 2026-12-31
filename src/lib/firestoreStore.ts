@@ -152,7 +152,23 @@ export async function getOrCreateUserProfile(
       updatedAt: nowIso,
     };
   } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, userPath);
+    // Auth succeeded but Firestore profile read/write failed (rules not
+    // deployed, database missing, or offline). Return a local profile so
+    // the signed-in UI still reflects the user instead of showing guest.
+    console.error('Firestore profile unavailable, using local profile:', err);
+    const nowIso = new Date().toISOString();
+    return {
+      uid,
+      email: email.slice(0, 200),
+      displayName: (displayName?.trim() || email.split('@')[0] || 'Learner').slice(0, 80),
+      totalXp: 0, weeklyXp: 0, weekKey: getIsoWeekKey(), level: 1,
+      streakDays: 0, longestStreak: 0, lastActiveDate: '',
+      totalQuizzes: 0, totalQuestions: 0, correctAnswers: 0, studyMinutes: 0,
+      dailyGoalMinutes: 60, dailyGoalXp: 100, leaderboardVisible: true,
+      theme: 'system', preferredLanguage: 'English', notificationsEnabled: true,
+      selectedSubjects: ['computer-science', 'mathematics', 'physics'],
+      badges: [], createdAt: nowIso, updatedAt: nowIso,
+    };
   }
 }
 

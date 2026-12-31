@@ -410,10 +410,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setRemindersError(null);
       let remindersLoadFailed = false;
       const [cloudDocs, attempts, cards, acts, plans, evals, cloudSubjects, cloudReminders] = await Promise.all([
-        loadUserDocuments(fbUser.uid),
-        loadQuizAttempts(fbUser.uid),
-        loadFlashcardSets(fbUser.uid),
-        loadActivities(fbUser.uid),
+        loadUserDocuments(fbUser.uid).catch(() => []),
+        loadQuizAttempts(fbUser.uid).catch(() => []),
+        loadFlashcardSets(fbUser.uid).catch(() => []),
+        loadActivities(fbUser.uid).catch(() => []),
         loadStudyPlans(fbUser.uid).catch(() => []),
         loadAnswerEvaluations(fbUser.uid).catch(() => []),
         loadCustomSubjects(fbUser.uid).catch(() => []),
