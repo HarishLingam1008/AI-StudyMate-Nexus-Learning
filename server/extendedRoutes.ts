@@ -233,6 +233,33 @@ async function fetchYouTubePlayerViaWatchPage(videoId: string): Promise<YouTubeP
   }
 }
 
+async function transcribeYouTubeViaGemini(videoId: string): Promise<string> {
+  // Fallback when YouTube exposes no caption tracks to automated fetching:
+  // Gemini can read a public YouTube URL directly and transcribe it.
+  try {
+    const ai = getGeminiClient();
+    const response = await withGeminiRetry(() =>
+      ai.models.generateContent({
+        model: TEXT_MODEL,
+        contents: [
+          {
+            fileData: {
+              fileUri: `https://www.youtube.com/watch?v=${videoId}`,
+            },
+          },
+          {
+            text: 'Transcribe the spoken content of this video as plain text, in the original language. Output only the transcript, no timestamps, no commentary. If there is no speech, describe the key educational content in detail instead.',
+          },
+        ],
+      })
+    );
+    return (response.text || '').trim();
+  } catch (err) {
+    console.error('Gemini YouTube transcription fallback failed:', err);
+    return '';
+  }
+}
+
 function isAllowedYouTubeCaptionHost(rawUrl: string): boolean {
   try {
     const parsed = new URL(rawUrl);
@@ -720,13 +747,25 @@ export function registerExtendedRoutes(
 
       const tracks = meta?.tracks || [];
       if (!tracks.length) {
+        const geminiTranscript = await transcribeYouTubeViaGemini(videoId);
+        if (geminiTranscript.length >= 20) {
+          const payload = {
+            videoId,
+            title: resolvedTitle,
+            transcript: geminiTranscript.slice(0, 45000),
+            language: 'auto (AI transcribed)',
+          };
+          setCached(cacheKey, payload, 1000 * 60 * 60 * 6);
+          res.json({ success: true, available: true, ...payload, cached: false });
+          return;
+        }
         res.json({
           success: true,
           available: false,
           videoId,
           title: resolvedTitle,
           reason:
-            'No captions or transcripts were exposed for this video. YouTube may have disabled captions or restricted automated fetching—please copy and paste the transcript manually to analyze it.',
+            'No captions or transcripts were exposed for this video, and AI transcription could not read it either. Please copy and paste the transcript manually to analyze it.',
         });
         return;
       }
@@ -783,13 +822,16 @@ export function registerExtendedRoutes(
       }
 
       if (!transcript || transcript.length < 20) {
+        transcript = await transcribeYouTubeViaGemini(videoId);
+      }
+      if (!transcript || transcript.length < 20) {
         res.json({
           success: true,
           available: false,
           videoId,
           title: resolvedTitle,
           reason:
-            'Captions were empty or restricted for this video. Please copy and paste the transcript manually to analyze it.',
+            'Captions were empty or restricted for this video, and AI transcription could not read it either. Please copy and paste the transcript manually to analyze it.',
         });
         return;
       }
