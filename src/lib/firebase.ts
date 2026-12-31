@@ -32,17 +32,10 @@ const resolvedConfig = {
   ...(env.VITE_FIREBASE_APP_ID ? { appId: env.VITE_FIREBASE_APP_ID } : {}),
 };
 
-// Use the app's own domain as authDomain in production (proxied to
-// Firebase via vercel.json rewrites). With the default firebaseapp.com
-// authDomain, mobile Chrome's storage partitioning silently drops the
-// redirect sign-in result, so the user returns still signed out.
-if (
-  typeof window !== 'undefined' &&
-  window.location.hostname.endsWith('.vercel.app')
-) {
-  resolvedConfig.authDomain = window.location.hostname;
-}
-
+// Keep the default firebaseapp.com authDomain: sign-in uses popup first
+// (see AppContext), which works cross-origin. A same-origin authDomain
+// proxy left the handler blank because this project has no Firebase
+// Hosting site to serve /__/firebase/init.json.
 const app = getApps().length ? getApp() : initializeApp(resolvedConfig);
 export const db = getFirestore(app);
 export const auth = getAuth(app);
