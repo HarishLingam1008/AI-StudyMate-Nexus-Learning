@@ -20,10 +20,10 @@ import {
   safeParseJson,
   setCached,
   withGeminiRetry,
-} from './gemini.ts';
-import { EXTENDED_API_METHODS, registerExtendedRoutes } from './extendedRoutes.ts';
-import { GAMIFICATION_API_METHODS, registerGamificationRoutes } from './gamificationRoutes.ts';
-import { isFirebaseAdminConfigured } from './firebaseAdmin.ts';
+} from './gemini.js';
+import { EXTENDED_API_METHODS, registerExtendedRoutes } from './extendedRoutes.js';
+import { GAMIFICATION_API_METHODS, registerGamificationRoutes } from './gamificationRoutes.js';
+import { isFirebaseAdminConfigured } from './firebaseAdmin.js';
 
 const currentFile = fileURLToPath(import.meta.url);
 const currentDir = path.dirname(currentFile);

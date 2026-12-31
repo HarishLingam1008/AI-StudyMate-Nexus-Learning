@@ -14,7 +14,7 @@ import {
   safeParseJson,
   setCached,
   withGeminiRetry,
-} from './gemini.ts';
+} from './gemini.js';
 
 const LANGUAGES = ['English', 'Tamil', 'Simple English'] as const;
 

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'http';
-import { app } from '../server/app.ts';
+import { app } from '../server/app.js';
 
 type VercelRequest = IncomingMessage & {
   url?: string;

@@ -1,7 +1,7 @@
 import type { Express, Response } from 'express';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { z } from 'zod';
-import { getFirebaseAdmin, verifyAdminBearerToken } from './firebaseAdmin.ts';
+import { getFirebaseAdmin, verifyAdminBearerToken } from './firebaseAdmin.js';
 
 type SendApiErrorFn = (
   res: Response,
