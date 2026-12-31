@@ -1317,10 +1317,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       await signInWithRedirect(auth, googleProvider);
     };
-    if (isStandalone || isMobile) {
+    // Popup first on every device: redirect results get dropped by mobile
+    // Chrome storage partitioning even with a same-origin authDomain.
+    // Installed PWAs cannot open popups reliably, so they keep redirect.
+    if (isStandalone) {
       await startRedirect();
       return;
     }
+    void isMobile;
     try {
       await signInWithPopup(auth, googleProvider);
       showToast('Signed in successfully.');
